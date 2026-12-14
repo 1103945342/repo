@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>$name · Sileo 软件源</title>
+<link rel="icon" href="CydiaIcon.png">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--fg:#f5f8ff;--muted:#a8bbd1;--green:#66eaa3;--line:#2e3d51;--surface:#172337}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:42rem;margin:auto;padding:clamp(32px,9vh,90px) 5% 40px;box-sizing:content-box}
+header,.bar,li a{display:flex;align-items:center;gap:14px}h1,h2,p{margin:0}h1{font-size:2rem;line-height:1.25;letter-spacing:-.025em}
+h2{font-size:1rem;margin:40px 0 10px}p,small{color:var(--muted);font-size:.9rem}img{border-radius:23%}
+a,button{color:inherit;text-decoration:none;cursor:pointer}a:focus-visible,button:focus-visible{outline:3px solid var(--fg);outline-offset:4px}
+.add{margin:28px 0 10px;display:block;padding:14px;border-radius:14px;text-align:center;background:var(--green);color:var(--bg);font-weight:750}
+.bar{padding:4px 8px 4px 16px;border:1px solid var(--line);border-radius:14px;justify-content:space-between}
+code,.badge{font-family:ui-monospace,monospace}code{font-size:.85rem;color:var(--muted);user-select:all}button{background:none;border:none;min-height:44px;min-width:58px;font:inherit;color:var(--green);flex:none}
+ul{padding:0;margin:0;list-style:none}li{border-top:1px solid var(--line)}li a{padding:20px 0}li div{flex:1;min-width:0}li p{margin-top:4px}
+.badge{flex:none;width:44px;height:44px;background:var(--surface);border-radius:12px;display:grid;place-items:center;color:var(--green);font-size:1.3rem}
+li a:hover strong,li span:last-child{color:var(--green)}.add:hover{filter:brightness(1.1)}footer{padding:18px 0;border-top:1px solid var(--line)}
+</style>
+</head>
+<body><main>
+<header><img width="68" height="68" src="CydiaIcon.png" alt=""><div><h1>$name 软件源</h1><p>Rootless · RootHide</p></div></header>
+<a class="add" href="sileo://source/$url">添加到 Sileo</a>
+<div class="bar"><code id="address">$url</code><button type="button" id="copy" aria-live="polite">复制</button></div>
+<h2>软件包 · $count</h2>
+<ul>$cards</ul>
+<footer><small>点选软件包查看 GitHub 发布说明。无法跳转时，请复制源地址，在 Sileo 的「软件源」中手动添加。</small></footer>
+</main>
+<script>
+const button = document.getElementById('copy');
+const address = document.getElementById('address');
+button.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(address.textContent); button.textContent = '已复制'; }
+  catch { window.getSelection().selectAllChildren(address); button.textContent = '请长按复制'; }
+  setTimeout(() => { button.textContent = '复制'; }, 2400);
+});
+</script>
+</body></html>

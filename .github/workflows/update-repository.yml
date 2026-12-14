@@ -1,0 +1,71 @@
+name: Sync Sileo repository
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: sileo-pages
+  cancel-in-progress: false
+
+jobs:
+  index:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      deploy: ${{ steps.build.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test indexing offline
+        run: python3 -m unittest discover -s scripts -v
+      - name: Read Pages URL
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: Restore verified controls
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/controls
+          key: controls-v1-${{ github.run_id }}
+          restore-keys: controls-v1-
+      - name: Verify GitHub releases and generate indexes
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_URL: ${{ steps.pages.outputs.base_url }}
+        run: python3 scripts/build.py --url "$SOURCE_URL"
+      - name: Save verified controls
+        if: steps.build.outputs.deploy == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/controls
+          key: controls-v1-${{ steps.build.outputs.revision }}
+      - name: Upload only the site
+        if: steps.build.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+          retention-days: 1
+  deploy:
+    needs: index
+    if: needs.index.outputs.deploy == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Deploy Sileo source
+        id: publish
+        uses: actions/deploy-pages@v4

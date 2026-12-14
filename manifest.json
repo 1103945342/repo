@@ -1,0 +1,9 @@
+{
+  "name": "Fxt",
+  "keep": 3,
+  "repositories": [
+    "1103945342/codex-ios",
+    "1103945342/antigravity-cli-ios",
+    "1103945342/Luros"
+  ]
+}
